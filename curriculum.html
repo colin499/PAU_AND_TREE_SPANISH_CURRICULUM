@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spanish Curriculum — Pau &amp; Tree</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green: #39ff14;
+      --green-dim: #1f8c0a;
+      --black: #444444;
+      --card-bg: #505050;
+      --border: #39ff14;
+    }
+
+    body {
+      font-family: 'Space Mono', monospace;
+      background: var(--black);
+      color: var(--green);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    #sidebar {
+      width: 210px;
+      min-width: 210px;
+      background: var(--black);
+      border-right: 1px solid var(--green);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    #sidebar h2 {
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 20px 16px 12px;
+      color: var(--green);
+      border-bottom: 1px solid var(--green);
+    }
+
+    .week-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      border-bottom: 1px solid var(--green-dim);
+      cursor: pointer;
+      padding: 10px 16px;
+      font-size: 0.7rem;
+      font-family: 'Space Mono', monospace;
+      color: var(--green);
+      transition: background 0.1s;
+      line-height: 1.4;
+    }
+
+    .week-btn:hover { background: var(--green); color: var(--black); }
+    .week-btn.active { background: var(--green); color: var(--black); font-weight: bold; }
+
+    #content-wrap {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      padding: 48px 32px 80px;
+      overflow-y: auto;
+    }
+
+    #main { width: 100%; max-width: 900px; }
+
+    .page-header {
+      margin-bottom: 36px;
+      border-bottom: 1px solid var(--green);
+      padding-bottom: 16px;
+    }
+
+    .page-header h1 { font-size: 1.6rem; color: var(--green); margin-bottom: 6px; letter-spacing: 0.05em; }
+    .page-header p  { color: var(--green-dim); font-size: 0.72rem; letter-spacing: 0.05em; }
+
+    .week-panel { display: none; }
+    .week-panel.active { display: block; }
+
+    .week-header { display: flex; align-items: baseline; gap: 16px; margin-bottom: 12px; }
+    .week-header h2 { font-size: 1.2rem; color: #afffaf; letter-spacing: 0.05em; }
+    .week-theme { font-size: 0.75rem; color: var(--green-dim); }
+
+    .week-overview {
+      border: 1px solid var(--green);
+      border-left: 4px solid var(--green);
+      padding: 24px 28px;
+      font-size: 1rem;
+      margin-bottom: 28px;
+      line-height: 2;
+      color: var(--green);
+    }
+
+    .days-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    .day-card { background: var(--card-bg); border: 1px solid var(--green); padding: 18px 20px; }
+
+    .day-card h3 {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--green);
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--green-dim);
+      padding-bottom: 6px;
+    }
+
+    .day-card h4 { font-size: 0.85rem; color: var(--green); margin-bottom: 12px; margin-top: 8px; }
+
+    .student-block { margin-top: 14px; padding-top: 10px; border-top: 1px solid #222; }
+
+    .student-label {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: bold;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      margin-bottom: 6px;
+      border: 1px solid;
+    }
+
+    .pau .student-label  { border-color: #00aaff; color: #00aaff; }
+    .tree .student-label { border-color: #ff2222; color: #ff2222; }
+    .pau .student-block ul  { color: #00aaff; }
+    .tree .student-block ul { color: #ff2222; }
+
+    .student-block ul { padding-left: 0; list-style: none; font-size: 0.75rem; line-height: 1.9; color: var(--green); }
+
+    .student-block ul li { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; padding: 1px 0; }
+
+    .student-block ul li input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 12px;
+      height: 12px;
+      min-width: 12px;
+      border: 1px solid currentColor;
+      background: transparent;
+      cursor: pointer;
+      margin-top: 4px;
+      position: relative;
+    }
+
+    .student-block ul li input[type="checkbox"]:checked { background: currentColor; }
+
+    .student-block ul li input[type="checkbox"]:checked::after {
+      content: '';
+      position: absolute;
+      top: 1px; left: 2px;
+      width: 5px; height: 3px;
+      border-left: 2px solid var(--black);
+      border-bottom: 2px solid var(--black);
+      transform: rotate(-45deg);
+    }
+
+    .student-block ul li.done span { opacity: 0.35; text-decoration: line-through; }
+
+    .complete-badge {
+      font-size: 0.65rem;
+      font-weight: bold;
+      letter-spacing: 0.15em;
+      margin-left: 10px;
+      padding: 2px 8px;
+      border: 1px solid currentColor;
+      animation: blink 1s step-start 3;
+    }
+
+    .pau .complete-badge  { color: #00aaff; border-color: #00aaff; }
+    .tree .complete-badge { color: #ff2222; border-color: #ff2222; }
+
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .materials { margin-top: 14px; font-size: 0.7rem; color: var(--green-dim); border-top: 1px solid var(--green-dim); padding-top: 8px; }
+    .materials strong { color: var(--green); }
+    .vocab { font-style: italic; color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
+
+    @media (max-width: 750px) {
+      .days-grid { grid-template-columns: 1fr; }
+      #sidebar { width: 160px; min-width: 160px; }
+      #content-wrap { padding: 24px 16px 60px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav id="sidebar">
+  <h2>Weeks</h2>
+  <button class="week-btn active" onclick="show(1)">Week 1<br><span style="font-size:0.7rem;opacity:0.7">Alphabet &amp; Ser/Estar</span></button>
+  <button class="week-btn" onclick="show(2)">Week 2<br><span style="font-size:0.7rem;opacity:0.7">Nouns, Articles &amp; Family</span></button>
+  <button class="week-btn" onclick="show(3)">Week 3<br><span style="font-size:0.7rem;opacity:0.7">Colors &amp; Adjectives</span></button>
+  <button class="week-btn" onclick="show(4)">Week 4<br><span style="font-size:0.7rem;opacity:0.7">Questions &amp; Possessives</span></button>
+  <button class="week-btn" onclick="show(5)">Week 5<br><span style="font-size:0.7rem;opacity:0.7">Tener &amp; Ir</span></button>
+  <button class="week-btn" onclick="show(6)">Week 6<br><span style="font-size:0.7rem;opacity:0.7">Days, Places &amp; Hacer</span></button>
+  <button class="week-btn" onclick="show(7)">Week 7<br><span style="font-size:0.7rem;opacity:0.7">The House &amp; Hay</span></button>
+  <button class="week-btn" onclick="show(8)">Week 8<br><span style="font-size:0.7rem;opacity:0.7">-AR Verbs</span></button>
+  <button class="week-btn" onclick="show(9)">Week 9<br><span style="font-size:0.7rem;opacity:0.7">-ER &amp; -IR Verbs</span></button>
+  <button class="week-btn" onclick="show(10)">Week 10<br><span style="font-size:0.7rem;opacity:0.7">Habits &amp; Mid-Review</span></button>
+  <button class="week-btn" onclick="show(11)">Week 11<br><span style="font-size:0.7rem;opacity:0.7">Body Parts &amp; Numbers</span></button>
+  <button class="week-btn" onclick="show(12)">Week 12<br><span style="font-size:0.7rem;opacity:0.7">Age &amp; Telling Time</span></button>
+  <button class="week-btn" onclick="show(13)">Week 13<br><span style="font-size:0.7rem;opacity:0.7">Reflexive Verbs I</span></button>
+  <button class="week-btn" onclick="show(14)">Week 14<br><span style="font-size:0.7rem;opacity:0.7">Reflexive Verbs II</span></button>
+  <button class="week-btn" onclick="show(15)">Week 15<br><span style="font-size:0.7rem;opacity:0.7">Clothing &amp; Gustar</span></button>
+  <button class="week-btn" onclick="show(16)">Week 16<br><span style="font-size:0.7rem;opacity:0.7">Review &amp; Food Vocab</span></button>
+</nav>
+
+<div id="content-wrap"><main id="main">
+  <div class="page-header">
+    <h1>Spanish Curriculum</h1>
+    <p>Pau (12) &amp; Tree (9) &nbsp;·&nbsp; 30-minute classes &nbsp;·&nbsp; 4 days/week &nbsp;·&nbsp; 16 weeks &nbsp;·&nbsp; The Graf Method</p>
+  </div>
+
+  <!-- ══ WEEK 1 ══ -->
+  <section class="week-panel active" id="week-1">
+    <div class="week-header"><h2>Week 1</h2><span class="week-theme">The Spanish Alphabet &amp; To Be (Ser / Estar)</span></div>
+    <div class="week-overview"><strong>Focus (Unit 1):</strong> The 27-letter Spanish alphabet and pronunciation rules (B/V, silent H, C/Q, J/G, double-R). Personal pronouns. The two verbs for "to be" — <span class="vocab">ser</span> (permanent) and <span class="vocab">estar</span> (location / temporary state). Negation with <span class="vocab">no</span>.<br><strong>Key vocab:</strong> yo, tú, él, ella, nosotros, ellos, usted · soy/eres/es/somos/son · estoy/estás/está/estamos/están</div>
+    <div class="days-grid">
+
+      <div class="day-card">
+        <h3>Day 1</h3><h4>The Alphabet &amp; Pronunciation Rules</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Read the 27 letters aloud — explain B=V, silent H, two sounds of C, J/G rules, and the two R sounds with examples</li>
+          <li>Pronounce the word list: <span class="vocab">queso, zapato, cereza, jarabe, guitarra</span> — identify which rule applies to each word</li>
+          <li>Write 5 English/Spanish cognates and note where the pronunciation differs</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Read the alphabet aloud and identify 5 letters that sound different from English — explain why H is silent</li>
+          <li>Pronounce: <span class="vocab">hola, guitarra, queso, cereza</span> — say which letter is "tricky" in each word</li>
+          <li>Write 3 Spanish words and underline any letters with a pronunciation rule attached</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Alphabet chart</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 2</h3><h4>Personal Pronouns &amp; Ser</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Learn all pronouns including <span class="vocab">usted/ustedes</span> — explain in writing why they conjugate in third person</li>
+          <li>Write the full <span class="vocab">ser</span> conjugation from memory, then use each form in an original sentence</li>
+          <li>Explain the permanent uses of ser (traits, nationality, profession) with one example of each</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Learn the 6 pronouns — write each one and note when to use él vs. ella</li>
+          <li>Conjugate <span class="vocab">ser</span> aloud then write the full chart</li>
+          <li>Write 3 sentences about yourself using ser: one nationality, one trait, one fact</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Blank conjugation chart</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 3</h3><h4>Estar &amp; Ser vs. Estar</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Conjugate <span class="vocab">estar</span> in full, then write the ser/estar rule in your own words</li>
+          <li>Explain the "tricky" cases: why <em>Madrid está en España</em> (estar for permanent location) and <em>María es secretaria</em> (ser for professions even if non-permanent)</li>
+          <li>Write 6 sentences — 3 with ser, 3 with estar — about yourself and your family</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Conjugate <span class="vocab">estar</span> aloud then write the full chart</li>
+          <li>Sort 8 adjectives into two columns — ser (permanent) or estar (temporary): alto, triste, enojado, simpático, cansado, americano, feliz, médico</li>
+          <li>Write 4 sentences: 2 describing permanent traits (ser), 2 describing how you feel today (estar)</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Blank two-column sorting sheet</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 4</h3><h4>Negation &amp; Week 1 Review</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Write 6 sentences — positive, then negate each by placing <span class="vocab">no</span> before the verb</li>
+          <li>Timed drill: write ser and estar conjugations from memory in under 2 minutes</li>
+          <li>Begin Unit 1 homework: complete translation exercises from the book</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Write 4 sentences, then rewrite each as negative using <span class="vocab">no</span></li>
+          <li>Teacher reads 6 sentences — identify whether ser or estar is correct and explain why</li>
+          <li>Answer 5 oral questions about yourself using ser and estar in full sentences</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 1 book exercises</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══ WEEK 2 ══ -->
+  <section class="week-panel" id="week-2">
+    <div class="week-header"><h2>Week 2</h2><span class="week-theme">Nouns, Articles &amp; Family Vocabulary</span></div>
+    <div class="week-overview"><strong>Focus (Unit 1 continued):</strong> Noun gender and number, definite articles (el/la/los/las), indefinite articles (un/una/unos/unas), family vocabulary, and adjective agreement. Note the key Spanish rule: generic nouns need a definite article at the start of a sentence.<br><strong>Key vocab:</strong> padre, madre, hermano/a, hijo/a, abuelo/a, tío/a, primo/a, sobrino/a, esposo/a, perro/a, gato/a</div>
+    <div class="days-grid">
+
+      <div class="day-card">
+        <h3>Day 1</h3><h4>Noun Gender &amp; Articles</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Explain the -o/-a gender pattern and why exceptions mean you should always learn nouns with their article</li>
+          <li>Write 12 nouns with their definite article — include 4 that don't follow the -o/-a rule</li>
+          <li>Explain the difference between English and Spanish for generic nouns: <em>Cats are fun → Los gatos son divertidos</em></li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Write the rule for noun gender and test it on 10 nouns from the family vocabulary</li>
+          <li>Write each family vocab word with its correct definite article</li>
+          <li>Make plurals for 6 nouns — include 2 that end in consonants (add -es)</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Family vocab list</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 2</h3><h4>Family Vocabulary</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Learn all family vocab — note that <span class="vocab">padres</span> means "parents" not just "fathers"</li>
+          <li>Write a 6-sentence paragraph introducing your real family using ser, estar, and correct articles</li>
+          <li>Practice the possessive with de: write 4 sentences like <em>La casa de mi abuela está en ___</em></li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Learn all family words and write each in a sentence using ser or estar correctly</li>
+          <li>Describe 5 family members aloud — one sentence each covering name, where they're from or live</li>
+          <li>Write 3 sentences connecting family members using <span class="vocab">y</span> or <span class="vocab">pero</span></li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Writing paper</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 3</h3><h4>Adjective Agreement</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Write the 4 forms of 6 adjectives (m/f, singular/plural): rojo, alto, grande, cansado, feliz, azul — note which are gender-neutral</li>
+          <li>Write 6 sentences describing family members with ser/estar + adjective — check every agreement</li>
+          <li>Find and correct the adjective agreement errors in 4 given sentences</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Write masculine and feminine forms of 6 adjectives: alto, pequeño, cansado, enojado, rojo, negro</li>
+          <li>Write 4 sentences about people you know using ser + adjective with correct gender</li>
+          <li>Spot the errors: identify what's wrong in 3 sentences where adjective agreement is incorrect</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Error-correction worksheet (teacher-prepared)</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 4</h3><h4>Putting It Together — Family Sentences</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Write 5 sentences about real family members — cover name, origin, location, and a trait across the 5</li>
+          <li>Complete Unit 1 homework translation exercises from the book</li>
+          <li>Oral: describe 3 family members without notes — teacher asks one follow-up question about each</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Answer 5 written questions about your family: ¿Cómo se llama tu madre? ¿Dónde está tu abuelo? etc.</li>
+          <li>Complete Unit 1 exercises 1–2 from the book</li>
+          <li>Oral: introduce 3 family members in Spanish without looking at notes</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 1 book exercises</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══ WEEK 3 ══ -->
+  <section class="week-panel" id="week-3">
+    <div class="week-header"><h2>Week 3</h2><span class="week-theme">Colors, Adjectives &amp; Prepositions</span></div>
+    <div class="week-overview"><strong>Focus (Unit 2):</strong> All 11 colors and the neutral (N) distinction — some adjectives don't change for gender. Common adjectives (grande, pequeño, alto, bajo, feliz, triste, enojado, cansado). Prepositions <span class="vocab">de</span> and <span class="vocab">en</span> with ser/estar. Adverb <span class="vocab">muy</span>. Numbers 1–5. Basic greetings and expressions.<br><strong>Key vocab:</strong> rojo, azul, amarillo, verde, naranja, negro, blanco, gris, rosa, marrón, púrpura/morado</div>
+    <div class="days-grid">
+
+      <div class="day-card">
+        <h3>Day 1</h3><h4>Colors</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Learn all 11 colors — list which 7 are neutral (no gender change) and explain why they don't change</li>
+          <li>Write 8 sentences describing objects using colors with correct agreement</li>
+          <li>Complete Unit 2 Exercise 1 items 1–8 from the book</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Learn all 11 colors and write each with both a masculine and a feminine noun</li>
+          <li>Write 5 sentences describing things you can see right now using colors</li>
+          <li>Cover the Spanish column and test yourself: recall 8 colors from English prompts</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 2 book, color reference list</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 2</h3><h4>Common Adjectives &amp; Muy</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Sort the 8 common adjectives — which use ser (permanent traits), which use estar (temporary states), which can use both?</li>
+          <li>Write 6 sentences using <span class="vocab">muy</span> with both ser and estar, choosing the correct verb each time</li>
+          <li>Complete Unit 2 Exercise 1 items 9–16 from the book</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Write 4 sentences about how you feel today using estar + adjective</li>
+          <li>Add <span class="vocab">muy</span> to 4 of those sentences, then rewrite them as negatives</li>
+          <li>Translate: <em>I am very tall. She is very happy. They are very tired. We are not angry.</em></li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 2 book</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 3</h3><h4>Prepositions De &amp; En + Numbers 1–5</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Explain in writing: why does <span class="vocab">de</span> always pair with ser (origin) and <span class="vocab">en</span> with estar (location)?</li>
+          <li>Write 6 sentences — 3 using ser + de, 3 using estar + en — about real people and places</li>
+          <li>Numbers 1–5: use each in a real sentence (not just counting)</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Write 3 sentences with <em>soy de ___</em> and 3 with <em>estoy en ___</em> about real places</li>
+          <li>Write 5 sentences using numbers 1–5 about things in your life: people, rooms, pets</li>
+          <li>Answer in full sentences: ¿De dónde eres? ¿Dónde estás ahora?</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Writing paper</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 4</h3><h4>Greetings &amp; Conversation</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Learn all greeting expressions with correct time-of-day usage — write when each is appropriate</li>
+          <li>Hold a 5-exchange conversation with teacher using Unit 2 vocabulary — greetings, descriptions, origin</li>
+          <li>Complete Unit 2 Exercises 2–3 from the book</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Learn greetings and write a sentence explaining when each is used</li>
+          <li>Hold a short conversation with teacher: greet, say your name and where you're from, describe yourself, say goodbye</li>
+          <li>Write a reference card of 8 expressions to keep — include a note about when each is used</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 2 book, index cards</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══ WEEK 4 ══ -->
+  <section class="week-panel" id="week-4">
+    <div class="week-header"><h2>Week 4</h2><span class="week-theme">Questions, Possessives &amp; Self-Introduction</span></div>
+    <div class="week-overview"><strong>Focus (Unit 2 continued):</strong> All 8 interrogative pronouns with accents. Conjunctions y/o/pero. Possessive adjectives (mi/tu/su/nuestro) — they agree with the thing possessed, not the owner. Possessive with de. The full self-introduction formula and "favorites" conversation.<br><strong>Key phrases:</strong> ¿De dónde eres? · ¿Cuál es tu ___ favorito/a? · Mi nombre es… · Mucho gusto.</div>
+    <div class="days-grid">
+
+      <div class="day-card">
+        <h3>Day 1</h3><h4>Interrogative Pronouns</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Write all 8 question words with their accents — explain the difference between <span class="vocab">qué</span> and <span class="vocab">cuál</span> before ser, and why Spanish uses inverted ¿ and ¡</li>
+          <li>Write one original question using each of the 8 interrogatives</li>
+          <li>Answer 5 of those questions yourself in full sentences</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Learn 5 question words — write a question and an example answer for each</li>
+          <li>Answer 5 questions the teacher asks about your life in full sentences</li>
+          <li>Write 3 questions you'd want to ask a new Spanish-speaking friend</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Writing paper</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 2</h3><h4>Conjunctions &amp; Possessive Adjectives</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Write the full possessive adjective chart — explain the key rule: agreement with the thing possessed, not the owner</li>
+          <li>Write 6 sentences using at least 4 different possessives</li>
+          <li>Write 4 compound sentences — 2 using <span class="vocab">y</span>, 1 using <span class="vocab">o</span>, 1 using <span class="vocab">pero</span></li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Write mi/tu/su in 6 sentences about things belonging to yourself and family members</li>
+          <li>Explain the possessive rule to the teacher in English, then prove it with 2 Spanish examples</li>
+          <li>Write 3 sentences using <span class="vocab">y</span> and 2 using <span class="vocab">pero</span></li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Writing paper</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 3</h3><h4>Self-Introduction &amp; Favorites</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Perform the full introduction script from memory — no notes</li>
+          <li>Possessive with de: write 4 examples for names (<em>el perro de mi hermana</em>)</li>
+          <li>Favorites Q&amp;A: ask and answer ¿Cuál es tu ___favorito/a? for 5 categories</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Introduce yourself in Spanish without notes: name, where you're from, one thing you like</li>
+          <li>Ask the teacher 3 questions using ¿Cuál es tu ___favorito/a?</li>
+          <li>Write 4 sentences about your favorites using <em>Mi ___favorito/a es ___</em></li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Writing paper</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 4</h3><h4>Unit 2 Review</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Complete Unit 2 Exercises 4–8 from the book (negation, ser/estar fill-in, translation)</li>
+          <li>Oral quiz: 5 questions from teacher, answer in full sentences without notes</li>
+          <li>Write a 6-sentence self-description covering appearance, origin, personality, family, location, and one thing you like</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Complete Unit 2 Exercises 1 and 4 from the book</li>
+          <li>Answer 5 written questions about yourself in Spanish</li>
+          <li>Introduce yourself to teacher as if meeting for the first time — no notes, at least 5 sentences</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 2 book exercises</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══ WEEK 5 ══ -->
+  <section class="week-panel" id="week-5">
+    <div class="week-header"><h2>Week 5</h2><span class="week-theme">Tener (To Have) &amp; Ir (To Go)</span></div>
+    <div class="week-overview"><strong>Focus (Unit 3):</strong> Two key irregular verbs: <span class="vocab">tener</span> (tengo, tienes, tiene, tenemos, tienen) and <span class="vocab">ir</span> (voy, vas, va, vamos, van). Preposition <span class="vocab">a</span> (to) and the mandatory contraction <span class="vocab">al</span> (a + el). Places vocabulary and how to describe where you go.<br><strong>Key vocab:</strong> el trabajo, el mercado, el cine, el teatro, la escuela, la cafetería, el restaurante, el gimnasio, el parque, la iglesia</div>
+    <div class="days-grid">
+
+      <div class="day-card">
+        <h3>Day 1</h3><h4>Tener — Conjugation &amp; Uses</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Write the full conjugation of tener — note the irregular yo form <span class="vocab">tengo</span> and compare the pattern to regular -er verbs</li>
+          <li>Write 5 sentences using tener about things you and your family really have</li>
+          <li>Complete Unit 3 Exercise 1 from the book</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Conjugate tener aloud then write the full chart</li>
+          <li>Write 4 sentences about what you and family members have</li>
+          <li>Answer 4 questions in full sentences: ¿Tienes hermanos? ¿Tu abuela tiene un carro? ¿Ustedes tienen un perro?</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 3 book</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 2</h3><h4>Ir — Conjugation &amp; Preposition A</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Write the full conjugation of ir — explain why <span class="vocab">a + el = al</span> but <span class="vocab">a + la</span> stays separate</li>
+          <li>Write 6 sentences about where different people go using ir + al/a la + place</li>
+          <li>Complete Unit 3 Exercise 2 items 1–3 from the book</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Conjugate ir aloud then write the full chart</li>
+          <li>Write 5 sentences about where you and family members go, using al and a la correctly</li>
+          <li>Explain to teacher: when do you say <em>al</em> instead of <em>a el</em>, and why?</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 3 book</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 3</h3><h4>Places Vocabulary &amp; Weekly Schedule</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Learn all 16 places with their articles — write each in a sentence using ir</li>
+          <li>Write a weekly schedule for a fictional person using all 7 days: <em>Los lunes va al ___</em></li>
+          <li>Q&amp;A with teacher: ¿Adónde vas los ___? — answer with your real or invented schedule</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Learn 10 places with their articles and write each in a sentence with ir</li>
+          <li>Write your real weekly schedule using ir for at least 5 different days</li>
+          <li>Answer 4 questions: ¿Adónde vas los sábados? ¿Adónde va tu mamá los lunes? ¿Adónde van ustedes los domingos?</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Places vocabulary list</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 4</h3><h4>Tener + Ir Practice</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Complete Unit 3 Exercises 3–4 from the book (combine hacer/ir, translation)</li>
+          <li>Conjugation sprint: write ser, estar, tener, ir from memory — no looking</li>
+          <li>Write 4 sentences combining tener and ir: <em>Mi hermano tiene un carro y va al trabajo.</em></li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Complete Unit 3 Exercise 2 from the book</li>
+          <li>Write the yo and tú forms of ser, estar, tener, ir from memory</li>
+          <li>Write 3 sentences combining tener and ir about real people in your life</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 3 book</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══ WEEK 6 ══ -->
+  <section class="week-panel" id="week-6">
+    <div class="week-header"><h2>Week 6</h2><span class="week-theme">Days of the Week, Time Expressions &amp; Hacer</span></div>
+    <div class="week-overview"><strong>Focus (Unit 3 continued):</strong> Days of the week (lowercase, masculine in Spanish). Time-of-day expressions (por la mañana/tarde/noche). The verb <span class="vocab">hacer</span> (to do/make) — irregular yo form <span class="vocab">hago</span>. Numbers 6–10. The Unit 3 conversation model.<br><strong>Key pattern:</strong> <em>Los viernes por la noche voy al cine.</em></div>
+    <div class="days-grid">
+
+      <div class="day-card">
+        <h3>Day 1</h3><h4>Days of the Week</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Write all 7 days — explain why they're lowercase in Spanish and note the plural rule (el lunes → los lunes, but sábado → los sábados)</li>
+          <li>Write a full weekly schedule for yourself using ir + days in the "los lunes" habitual format</li>
+          <li>Complete Unit 3 Exercise 4 items 1–4 from the book</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Write all 7 days from memory</li>
+          <li>Write 5 sentences — one activity you do on each of 5 different days using <em>Los ___ voy a/al ___</em></li>
+          <li>Answer: ¿Qué día es tu favorito? ¿Qué haces ese día? — 2–3 sentences</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 3 book</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 2</h3><h4>Hacer &amp; Time of Day</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Conjugate hacer — note the irregular yo form <span class="vocab">hago</span> and how ¿Qué haces? works as "what do you do?"</li>
+          <li>Write 6 sentences combining day + time of day + activity: <em>Los viernes por la noche voy al cine</em></li>
+          <li>Complete Unit 3 Exercise 3 from the book</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Conjugate hacer aloud then write the full chart</li>
+          <li>Write 4 sentences about what you do at different times of day: por la mañana, por la tarde, por la noche</li>
+          <li>Answer 3 questions: ¿Qué haces los sábados por la mañana? ¿Qué hace tu mamá por la noche? ¿Qué hacen tus amigos los viernes?</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 3 book</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 3</h3><h4>Numbers 6–10 &amp; Conversation</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Numbers 6–10 memorized — use each in a real sentence about age, quantity, or time</li>
+          <li>Read the Unit 3 conversation (Ana &amp; Victoria) aloud, then write 3 comprehension questions and answer them</li>
+          <li>Write your own 8-line conversation using ir, hacer, tener, and places vocabulary</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Write numbers 6–10 from memory and use each in a sentence</li>
+          <li>Read the first half of the Unit 3 conversation with teacher and answer 2 questions: ¿Cuál es el libro favorito de Victoria? ¿Adónde va Victoria los martes?</li>
+          <li>Write 4 sentences about what you and family members do on different days</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 3 book conversation</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 4</h3><h4>Unit 3 Exercises &amp; Review</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Complete Unit 3 Exercises 5–7 from the book</li>
+          <li>Conjugation sprint: write ser, estar, tener, ir, hacer from memory — no looking</li>
+          <li>Oral: hold a conversation with teacher about your weekly routine using all 5 verbs</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Complete Unit 3 Exercise 6 from the book</li>
+          <li>Write the yo and tú forms of all 5 verbs (ser, estar, tener, ir, hacer) from memory</li>
+          <li>Describe your week to teacher in Spanish using at least 4 different verbs</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 3 book</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══ WEEK 7 ══ -->
+  <section class="week-panel" id="week-7">
+    <div class="week-header"><h2>Week 7</h2><span class="week-theme">The House &amp; Hay</span></div>
+    <div class="week-overview"><strong>Focus (Unit 4):</strong> Rooms and furniture vocabulary. The existential <span class="vocab">hay</span> (there is / there are) — it doesn't change for gender or number. Three ways to describe what's in your home (hay, tener, [noun] tiene). Introduction to -ar verb conjugation using <span class="vocab">cantar</span> as the model.<br><strong>Key vocab:</strong> la sala, la cocina, el baño, el cuarto, el armario, la puerta, la ventana, la mesa, la silla, el sofá, la cama, el apartamento</div>
+    <div class="days-grid">
+
+      <div class="day-card">
+        <h3>Day 1</h3><h4>House &amp; Room Vocabulary</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Learn all 13 house vocab items with correct articles — sketch and label a floor plan of an apartment</li>
+          <li>Write 5 sentences about your real home using hay, tener, and estar correctly</li>
+          <li>Note when to use <span class="vocab">apartamento</span> vs. <span class="vocab">casa</span> and write an example sentence for each</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Learn all house vocab items and write each with its article in a sentence</li>
+          <li>Describe your home aloud to teacher — at least 5 sentences using hay and tener</li>
+          <li>Write 4 sentences about what's in your bedroom specifically</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Graph paper for floor plan</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 2</h3><h4>Hay — There Is / There Are</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Explain in writing: what is hay, why doesn't it change, and what are the 3 ways to describe what's in your home?</li>
+          <li>Rewrite 3 sentences 3 ways each — using hay, tengo, and <em>mi apartamento tiene</em></li>
+          <li>Read the Unit 4 conversation and answer ¿Cuántas sillas? and ¿De qué color son? about your own home</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Write 6 sentences about your home using hay and no hay</li>
+          <li>Answer 5 questions using hay: ¿Hay un sofá en tu sala? ¿Cuántas ventanas hay en tu cuarto? etc.</li>
+          <li>Write one sentence with hay, one with tengo, and one with <em>mi casa tiene</em> — all describing the same thing</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 4 book conversation</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 3</h3><h4>-AR Verb Conjugation</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Write the -ar endings: -o, -as, -a, -amos, -an — conjugate <span class="vocab">cantar</span> as the model, then apply to trabajar and estudiar</li>
+          <li>Note the nosotros preview: -ar adds -amos, -er will add -emos, -ir will add -imos</li>
+          <li>Write 5 sentences using 5 different -ar verbs about your real habits</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Write the -ar verb endings and conjugate hablar in full</li>
+          <li>Conjugate 2 more -ar verbs: bailar and cocinar</li>
+          <li>Use yo, tú, and él/ella forms of 3 different -ar verbs in sentences about yourself and your family</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Writing paper</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 4</h3><h4>Describe Your Home</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Complete Unit 4 Exercises 1–2 from the book</li>
+          <li>Write a 7-sentence paragraph about your real home — cover rooms, furniture, colors, and one activity you do there</li>
+          <li>Oral: describe a room without naming it — teacher guesses which room</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Complete Unit 4 Exercise 1 items 1–10 from the book</li>
+          <li>Write 5 sentences describing your home using hay in at least 3 of them</li>
+          <li>Oral: describe your bedroom without notes — teacher asks 2 follow-up questions</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 4 book</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══ WEEK 8 ══ -->
+  <section class="week-panel" id="week-8">
+    <div class="week-header"><h2>Week 8</h2><span class="week-theme">-AR Verbs in Action</span></div>
+    <div class="week-overview"><strong>Focus (Unit 4 &amp; 5):</strong> Expand and drill all common -ar verbs. Introduce habit/frequency adverbs: <span class="vocab">normalmente, siempre, a veces, nunca, cada día</span>. Present tense for habitual actions. Unit 5 noun vocabulary: almuerzo, cena, desayuno, comida, televisión, oficina, tienda.<br><strong>Key verbs:</strong> hablar, trabajar, cocinar, comprar, estudiar, bailar, caminar, cantar, tocar, tomar, descansar, llevar, mirar, cenar, desayunar</div>
+    <div class="days-grid">
+
+      <div class="day-card">
+        <h3>Day 1</h3><h4>Drilling -AR Verbs</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Write the full conjugation of 5 -ar verbs: hablar, trabajar, comprar, mirar, llevar</li>
+          <li>Write 6 sentences combining day + time of day + -ar verb: <em>Los viernes por la noche cocino pasta</em></li>
+          <li>Complete Unit 4 Exercise 4 from the book (conjugate 8 -ar verbs)</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Conjugate 3 -ar verbs from memory: cantar, bailar, caminar</li>
+          <li>Write 4 sentences about your own weekly habits using different -ar verbs</li>
+          <li>Translate: <em>I sing. You dance. He cooks. We study. They work.</em></li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 4 book</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 2</h3><h4>Habit Expressions</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>All 7 habit words — write a sentence with each using a different subject pronoun</li>
+          <li>Explain in a sentence why Spanish uses the present tense for habitual actions, and write 2 examples that prove this</li>
+          <li>Write a 6-sentence paragraph about your daily and weekly routine using -ar verbs and habit words</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Write siempre, a veces, nunca, normalmente, cada día — 2 sentences with each</li>
+          <li>Answer 5 questions about your habits in full sentences, using a different habit word in each answer</li>
+          <li>Write 4 sentences about your week mixing habit words and -ar verbs</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Writing paper</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 3</h3><h4>Conversations with -AR Verbs</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Read the Unit 5 conversations (Alberto/Nuria and Carmen/Luis) — write 3 comprehension questions and answers for each</li>
+          <li>Write your own 10-line conversation between two people using at least 6 different -ar verbs</li>
+          <li>Perform the written conversation with teacher</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Read the Carmen/Luis conversation with teacher — answer: ¿Dónde desayuna Luis? ¿Por qué no cocina Carmen?</li>
+          <li>Answer 5 questions about your own habits: ¿Dónde desayunas? ¿Cocinas mucho? ¿Estudias cada día?</li>
+          <li>Write 3 sentences using habit words about your food habits specifically</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 5 book conversation</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 4</h3><h4>Unit 5 Exercises + Review</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Complete Unit 5 Exercises 1–2 from the book</li>
+          <li>Conjugation drill: teacher calls a verb + pronoun, Pau gives the conjugated form immediately — 15 rounds</li>
+          <li>Write the -ar endings from memory and apply them to 4 new verbs</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Complete Unit 5 Exercise 1 items 1–8 from the book</li>
+          <li>Translate 5 sentences from English to Spanish using -ar verbs</li>
+          <li>Oral review: answer 5 questions about your weekly habits in full sentences</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 5 book</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══ WEEK 9 ══ -->
+  <section class="week-panel" id="week-9">
+    <div class="week-header"><h2>Week 9</h2><span class="week-theme">-ER and -IR Verbs</span></div>
+    <div class="week-overview"><strong>Focus (Unit 5):</strong> Regular -er verbs (comer model: -o, -es, -e, -emos, -en) and -ir verbs (vivir model: -o, -es, -e, -imos, -en). Key distinction: nosotros -emos vs. -imos. Personal A (required when the direct object is a person or pet). Prepositions con/sin. Adverbs mucho/poco vs. adjectives mucho/poco. Bueno/malo vs. bien/mal.<br><strong>Key verbs:</strong> comer, beber, aprender, leer, vender, correr, comprender · vivir, escribir, abrir, recibir</div>
+    <div class="days-grid">
+
+      <div class="day-card">
+        <h3>Day 1</h3><h4>-ER Verbs</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Write the -er endings and conjugate comer as the model, then apply to aprender, beber, correr, leer, comprender</li>
+          <li>Note the key distinction: -ar nosotros (-amos) vs. -er nosotros (-emos)</li>
+          <li>Write a paragraph using 4 different -er verbs about your eating, drinking, and reading habits</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Write the -er endings and conjugate comer and beber in full</li>
+          <li>Write 4 sentences about food and drink using comer and beber with real details</li>
+          <li>Conjugate leer and write 2 sentences: one about yourself, one about a family member</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Writing paper</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 2</h3><h4>-IR Verbs &amp; Personal A</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Write the -ir endings and conjugate vivir, escribir, abrir, recibir — compare nosotros -imos vs. -emos</li>
+          <li>Personal A: write 6 sentences — 3 requiring personal a (person/pet as object), 3 not requiring it (thing as object)</li>
+          <li>Complete Unit 5 Exercise 3 from the book</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Conjugate vivir in full and write 3 sentences about where you and family members live</li>
+          <li>Personal A rule: explain it in your own words, then write 3 sentences using it correctly</li>
+          <li>Write 2 sentences with escribir and 2 with recibir about messages, emails, or letters</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 5 book</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 3</h3><h4>Con/Sin, Mucho/Poco, Bueno/Bien</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Write 4 sentences with con and 4 with sin</li>
+          <li>Mucho/poco as adverbs (with verbs — no agreement) vs. adjectives (with nouns — must agree) — write 6 sentences demonstrating both uses</li>
+          <li>Bueno/malo with nouns, bien/mal with verbs — write 4 sentences and complete Unit 5 Exercise 8</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Write 3 sentences with con and 3 with sin</li>
+          <li>Write 4 mucho/poco sentences: 2 with verbs (no agreement needed), 2 with nouns (agreement needed) — explain the difference</li>
+          <li>Bueno/bien: write 2 sentences with each, then explain to teacher in English why you used one and not the other</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 5 book</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 4</h3><h4>All Three Verb Types — Mixed Practice</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Complete Unit 5 Exercises 4–7 from the book</li>
+          <li>Write 5 questions using -er and -ir verbs and answer them yourself</li>
+          <li>Conjugation sprint from memory: write hablar, comer, and vivir in full — no looking</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Sort 12 verbs into -ar, -er, -ir columns and conjugate each in yo and tú forms</li>
+          <li>Answer 5 questions about your life using all three verb types across your answers</li>
+          <li>Complete Unit 5 Exercise 6 from the book (conjugation tables: comer, beber, vender)</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 5 book, verb sorting list</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══ WEEK 10 ══ -->
+  <section class="week-panel" id="week-10">
+    <div class="week-header"><h2>Week 10</h2><span class="week-theme">Habit Expressions &amp; Mid-Course Review</span></div>
+    <div class="week-overview"><strong>Focus:</strong> Consolidate all verb knowledge (ser, estar, tener, ir, hacer, -ar/-er/-ir) with frequency adverbs. Each student writes and presents a paragraph about themselves. Comprehensive vocabulary and grammar review of Units 1–5.<br><strong>Habit words:</strong> normalmente, siempre, a veces, nunca, cada día, casi cada día, cada martes</div>
+    <div class="days-grid">
+
+      <div class="day-card">
+        <h3>Day 1</h3><h4>Habit Expressions Deep Dive</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Write all 7 habit expressions — compose a sentence for each using a different subject pronoun</li>
+          <li>Analyze the Unit 5 conversation passages (Fran/Vicente, Max/Paulina, Luisa/Tomás) — identify every verb and every habit word</li>
+          <li>Write 10 sentences about your habits using varied expressions and all three verb types</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Write siempre, a veces, nunca, normalmente, cada día in sentences about your real life — one per word</li>
+          <li>Answer 5 questions about your weekly habits, using a different habit word in each answer</li>
+          <li>Identify and underline all habit words in the Unit 5 conversation passages</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 5 book conversations</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 2</h3><h4>"About Me" Paragraphs</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Write a 12-sentence "Sobre mí" paragraph covering identity, family, weekly routine, likes/favorites, and food habits — use at least 6 different verbs</li>
+          <li>Read aloud to teacher — teacher asks 2 follow-up questions in Spanish that Pau answers without preparation</li>
+          <li>Revise 3 sentences based on teacher feedback</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Write a 7-sentence "Sobre mí" covering name, family, where you live, weekly habits, and favorite things</li>
+          <li>Read aloud to teacher and answer 2 follow-up questions in Spanish</li>
+          <li>Revise 2 sentences based on teacher feedback</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Writing paper</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 3</h3><h4>Vocabulary &amp; Grammar Review</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Without notes: write as many Spanish vocabulary words as you can in 10 minutes — categorize by topic</li>
+          <li>Translate 10 English sentences into Spanish covering structures from Units 1–5</li>
+          <li>Write conjugation tables from memory for ser, estar, ir, hacer</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Write 20 Spanish vocabulary words from memory across at least 4 different categories</li>
+          <li>Translate 6 sentences from English to Spanish using a mix of verbs and vocabulary</li>
+          <li>Oral: teacher says an English verb, Tree gives the Spanish yo and tú conjugations — 10 rounds</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Writing paper</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 4</h3><h4>Mini Assessment</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Written: 10 Spanish→English translations + conjugate 3 verbs in full</li>
+          <li>Oral: hold a 4-minute conversation with teacher entirely in Spanish about your life and habits</li>
+          <li>Written reflection: what 3 things are you most confident in, and what 2 would you like more practice on?</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Written: answer 8 questions about yourself in Spanish in full sentences</li>
+          <li>Oral: introduce yourself and describe your week without notes — at least 6 sentences</li>
+          <li>Tell teacher 2 things you want to practice more — try to say it in Spanish</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Assessment paper</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══ WEEK 11 ══ -->
+  <section class="week-panel" id="week-11">
+    <div class="week-header"><h2>Week 11</h2><span class="week-theme">Body Parts &amp; Numbers 0–100</span></div>
+    <div class="week-overview"><strong>Focus (Unit 6):</strong> All major body part vocabulary — note that <span class="vocab">la mano</span> is feminine despite ending in -o. Numbers 0–100: irregular teen forms (once–quince), combined 16–29 forms with accent rules, tens 30–100. Saying age using tener.<br><strong>Key vocab:</strong> cabeza, cara, ojo, oreja, nariz, boca, diente, pelo, cuello, brazo, mano, dedo, pierna, pie, cuerpo, piel</div>
+    <div class="days-grid">
+
+      <div class="day-card">
+        <h3>Day 1</h3><h4>Body Parts</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Learn all 16 body parts — flag <span class="vocab">la mano</span> as a feminine exception and write it in a sentence to remember it</li>
+          <li>Write 6 sentences describing your own physical appearance using tener + body part + adjective</li>
+          <li>Write 4 more sentences describing family members' appearances</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Learn all body parts and write each with its article in a sentence</li>
+          <li>Write 5 sentences describing your own body: <em>Tengo ___ ojos ___. Mi nariz es ___.</em></li>
+          <li>Describe a family member's appearance in 3 sentences using tener and ser</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Body outline diagram</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 2</h3><h4>Numbers 0–30</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Memorize 0–30 — note the irregular teen forms (once–quince) and the combined 16–29 forms with their accent rules</li>
+          <li>Write 15 randomly dictated numbers in Spanish word form</li>
+          <li>Use numbers in context: write 5 sentences counting body parts, family members, and rooms in the house</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Write numbers 0–20 from memory</li>
+          <li>Write in word form 10 numbers dictated by teacher between 0 and 30</li>
+          <li>Write 6 sentences using numbers about real things in your life: family members, rooms, pets, etc.</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Writing paper</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 3</h3><h4>Numbers 31–100 &amp; Age</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Learn the tens 30–100 and compound numbers — write 12 numbers from dictation in word form</li>
+          <li>Age formula with tener: write the question and answer for 6 people in your life</li>
+          <li>Read and perform the Unit 6 conversation (Damián &amp; Pedro) — note how tener is used for age, not ser</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Write the tens 30–100 from memory</li>
+          <li>Write everyone in your family's age using tener: <em>Mi mamá tiene ___ años</em></li>
+          <li>Answer 4 age questions in full sentences: ¿Cuántos años tienes? ¿Cuántos años tiene tu abuela?</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 6 book</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 4</h3><h4>Body + Numbers Practice</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Complete Unit 6 Exercise 4 from the book (spell numbers in word form)</li>
+          <li>Write 6 sentences combining body parts, numbers, and colors: <em>Tengo dos ojos azules y diez dedos</em></li>
+          <li>Describe a real or fictional person in 6 sentences covering body, age, origin, and personality</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Complete Unit 6 Exercise 3 from the book (draw the described monster — label all body parts in Spanish)</li>
+          <li>Write sentences counting the monster's features: <em>Tiene dos cabezas y cuatro ojos</em></li>
+          <li>Write 4 sentences describing a real person's appearance using tener and ser</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 6 book</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══ WEEK 12 ══ -->
+  <section class="week-panel" id="week-12">
+    <div class="week-header"><h2>Week 12</h2><span class="week-theme">Telling Time &amp; Scheduling</span></div>
+    <div class="week-overview"><strong>Focus (Unit 6 &amp; 7):</strong> Telling time — <span class="vocab">es la una</span> (only for 1 o'clock), <span class="vocab">son las ___</span> for all others. Half/quarter options (media/cuarto). Use de la mañana/tarde/noche instead of AM/PM. Scheduling with <span class="vocab">a las</span>. Switch from <span class="vocab">por</span> to <span class="vocab">de</span> when a specific clock time is given.<br><strong>Key pattern:</strong> ¿A qué hora desayunas? → Desayuno a las 7 de la mañana.</div>
+    <div class="days-grid">
+
+      <div class="day-card">
+        <h3>Day 1</h3><h4>Telling Time</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Learn the time rules — explain in writing why es la una uses es and all others use son</li>
+          <li>Complete Unit 6 Exercise 5: write all given times in Spanish word form</li>
+          <li>Write 8 specific times including 2 with minutes, 2 with media/cuarto, and 2 PM times</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Learn the time rules and write 6 times in Spanish word form</li>
+          <li>Write the time for 6 activities in your day: <em>Me levanto a las ___. Desayuno a las ___.</em></li>
+          <li>Answer 4 time questions: ¿Qué hora es ahora? ¿A qué hora empieza tu clase de español?</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 6 book</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 2</h3><h4>Scheduling with A Las</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Explain the difference: <em>Son las dos</em> (stating the time) vs. <em>a las dos</em> (doing something at that time)</li>
+          <li>Note the rule: use <span class="vocab">de</span> (not por) when a specific clock time is given — write 4 examples</li>
+          <li>Write a detailed daily schedule paragraph with specific times for 8 activities</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Write 5 sentences about when you do daily activities using <em>a las ___</em></li>
+          <li>Answer 5 questions about your schedule: ¿A qué hora desayunas? ¿A qué hora estudias?</li>
+          <li>Create a labeled timeline of your day from waking to sleeping with Spanish times</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Timeline template</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 3</h3><h4>Time Conversation Practice</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Oral: answer 10 time questions about your day in full sentences without notes</li>
+          <li>Complete Unit 7 Exercise 2 items 1–6 from the book</li>
+          <li>Write 6 sentences about your family's schedule: subject + time + activity</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Oral: answer 6 time questions about your day in Spanish</li>
+          <li>Complete Unit 7 Exercise 2 items 1–4 from the book</li>
+          <li>Write 4 sentences about when people in your family do things: <em>Mi mamá trabaja a las ___</em></li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 7 book</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 4</h3><h4>Combined Review</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Complete Unit 7 Exercise 1 (body/time sentence translations) from the book</li>
+          <li>Number dictation: teacher says 15 numbers between 0 and 100, Pau writes each in Spanish word form</li>
+          <li>Write a 6-sentence paragraph describing someone's physical appearance and daily schedule</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Number writing: write 10 numbers in Spanish word form from teacher dictation</li>
+          <li>Oral: describe your full day schedule in Spanish from memory — at least 5 sentences with specific times</li>
+          <li>Complete Unit 7 Exercise 1 items 1–5 from the book</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 7 book</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══ WEEK 13 ══ -->
+  <section class="week-panel" id="week-13">
+    <div class="week-header"><h2>Week 13</h2><span class="week-theme">Reflexive Verbs — Part I</span></div>
+    <div class="week-overview"><strong>Focus (Unit 7):</strong> Reflexive verbs — the subject and object are the same person. Reflexive pronouns: me, te, se, nos. Many verbs have both a reflexive and non-reflexive version with different meanings (levantar vs. levantarse). Stem-changing reflexives: acostarse and dormirse (O→UE). Irregular: vestirse and ponerse.<br><strong>Key verbs:</strong> levantarse, ducharse, lavarse la cara, cepillarse los dientes, peinarse, afeitarse, maquillarse, llamarse, mirarse, acostarse, dormirse, vestirse, ponerse</div>
+    <div class="days-grid">
+
+      <div class="day-card">
+        <h3>Day 1</h3><h4>What Are Reflexive Verbs?</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Explain in writing what a reflexive verb is and how it differs from non-reflexive — use levantar vs. levantarse as your example</li>
+          <li>Write all 6 reflexive pronouns (me, te, se, nos, os, se) and conjugate levantarse in full</li>
+          <li>Write 3 pairs of sentences — reflexive vs. non-reflexive — showing how the meaning changes in each pair</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Learn the concept: the subject does the action to themselves — write the reflexive pronouns me/te/se/nos</li>
+          <li>Conjugate levantarse in full with the reflexive pronoun written next to each form</li>
+          <li>Write 4 sentences using reflexive verbs with specific times: <em>Me levanto a las ___. Me lavo la cara a las ___.</em></li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Writing paper</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 2</h3><h4>Morning Routine Verbs</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Learn the full list of reflexive verbs — write each with its meaning and conjugate 4 of them fully</li>
+          <li>Read "Laura y yo" from Unit 7 — identify and list every reflexive verb used</li>
+          <li>Write a 10-sentence morning routine paragraph using at least 8 different reflexive verbs</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Learn the 6 core reflexive verbs: levantarse, ducharse, lavarse la cara, cepillarse los dientes, vestirse, acostarse</li>
+          <li>Write your morning routine in order using all 6, with specific times</li>
+          <li>Answer 4 questions: ¿A qué hora te levantas? ¿Te duchas por la mañana o por la noche? ¿A qué hora te acuestas?</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 7 book</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 3</h3><h4>Stem-Changing Reflexives</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Write acostarse and dormirse in full — circle where the O→UE change happens and explain why nosotros is exempt</li>
+          <li>Conjugate vestirse (e→i) and ponerse in full and explain what makes each irregular</li>
+          <li>Complete Unit 7 Exercise 3 items 1–10 from the book</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Conjugate acostarse in full and highlight the stem change — note that nosotros doesn't change and explain why</li>
+          <li>Write the yo, tú, él, and ellos forms of dormirse in sentences</li>
+          <li>Answer 4 questions in full sentences: ¿A qué hora te acuestas? ¿Te duermes rápido? ¿Te vistes solo/a?</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 7 book</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 4</h3><h4>Exercise 3 &amp; Oral Practice</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Complete Unit 7 Exercise 3 items 11–18 from the book</li>
+          <li>Oral: describe your full morning routine — at least 8 sentences using reflexive verbs with specific times</li>
+          <li>Identify and correct the reflexive verb error in 4 given sentences</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Complete Unit 7 Exercise 3 items 1–8 from the book</li>
+          <li>Tell your morning routine to teacher from memory — at least 5 sentences</li>
+          <li>Write 3 sentences about what family members do in their morning routines using reflexive verbs</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 7 book</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══ WEEK 14 ══ -->
+  <section class="week-panel" id="week-14">
+    <div class="week-header"><h2>Week 14</h2><span class="week-theme">Daily Routine &amp; Reflexive Verbs — Part II</span></div>
+    <div class="week-overview"><strong>Focus (Unit 7 continued):</strong> Combine reflexive verbs with specific times and habit expressions to describe a full daily routine. Practice the Unit 7 conversation (Pérez/Silvia). Write and present personal routine paragraphs. Note: when a specific time is given, <span class="vocab">por</span> switches to <span class="vocab">de</span>.<br><strong>Pattern:</strong> Me levanto a las 7. Me ducho. Voy al trabajo a las 9. Me acuesto a las 11.</div>
+    <div class="days-grid">
+
+      <div class="day-card">
+        <h3>Day 1</h3><h4>Full Daily Schedule</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Write a 12-sentence daily schedule paragraph with specific times, habit words, and at least 6 reflexive verbs — cover the whole day</li>
+          <li>Read the Pérez/Silvia conversation from Unit 7 and write 4 comprehension questions with answers</li>
+          <li>Explain in a sentence why ponerse takes different object pronouns</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Write your full daily schedule from morning to bedtime using at least 6 reflexive verbs with specific times</li>
+          <li>Read the Pérez/Silvia conversation with teacher and answer 3 questions about Silvia's routine</li>
+          <li>Write 3 sentences comparing your routine with Silvia's: <em>Silvia se levanta a las ___, pero yo me levanto a las ___</em></li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 7 book conversation</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 2</h3><h4>Conversation Practice</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Perform the Pérez/Silvia conversation from memory with teacher — each takes a role</li>
+          <li>Write a new 10-line version of the conversation replacing all details with your own life</li>
+          <li>Perform the new conversation with teacher</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Read the Pérez/Silvia conversation with teacher and practice until fluent</li>
+          <li>Answer 5 questions about your own daily routine in full Spanish sentences</li>
+          <li>Write 3 sentences about Pau's routine based on what you know or can ask: <em>Pau se levanta a las ___</em></li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 7 book conversation, writing paper</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 3</h3><h4>Unit 7 Exercises 4–5</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Complete Unit 7 Exercise 4 (translate 12 reflexive sentences) from the book</li>
+          <li>Complete Unit 7 Exercise 5 (personal questions about your routine)</li>
+          <li>Oral: teacher gives 5 time cues, Pau says which activity they'd be doing at that time</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Complete Unit 7 Exercise 4 items 1–6 from the book</li>
+          <li>Answer Unit 7 Exercise 5 questions in writing</li>
+          <li>Write 4 sentences comparing your morning routine with your evening routine using pero</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 7 book</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 4</h3><h4>Review &amp; Oral Assessment</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Conjugation check from memory: levantarse, acostarse, vestirse, ponerse — write all 4 in full</li>
+          <li>Oral: describe your full day from waking to sleeping — at least 6 reflexive verbs and 5 specific times</li>
+          <li>Complete Unit 7 Exercise 4 items 7–12 from the book</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Write levantarse and acostarse conjugations from memory</li>
+          <li>Oral: describe your daily routine to teacher without notes — at least 6 sentences</li>
+          <li>Complete Unit 7 Exercise 4 items 7–10 from the book</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 7 book</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══ WEEK 15 ══ -->
+  <section class="week-panel" id="week-15">
+    <div class="week-header"><h2>Week 15</h2><span class="week-theme">Clothing, Por/Para &amp; Gustar</span></div>
+    <div class="week-overview"><strong>Focus (Unit 8):</strong> Clothing vocabulary — note pantalones and calcetines are always plural. Verb llevar (to wear). Simplified por vs. para: para = purpose/destination, por = exchange/duration. Pronouns mí and ti after prepositions. Verb gustar: conjugated to match the thing liked, not the person liking it. Gusta (singular/infinitive) vs. gustan (plural).<br><strong>Key vocab:</strong> camisa, camiseta, pantalones, vestido, falda, zapatos, calcetines, abrigo, chaqueta, traje, sombrero, gorra, cinturón, bufanda, jersey, guantes</div>
+    <div class="days-grid">
+
+      <div class="day-card">
+        <h3>Day 1</h3><h4>Clothing Vocabulary</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Learn all 17 clothing items — note which are always plural (pantalones, calcetines) and why</li>
+          <li>Write 8 sentences describing outfits using llevar + clothing + color adjective with correct agreement</li>
+          <li>Write 3 sentences about what you, a family member, and a fictional person wear in different contexts (school, sport, formal event)</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Learn all clothing items and write each in a sentence using llevar</li>
+          <li>Describe what you're wearing right now in Spanish — full sentences</li>
+          <li>Write 3 sentences about what you'd wear in different situations: a la escuela, a un restaurante, en la playa</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 8 book</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 2</h3><h4>Por vs. Para &amp; Mí/Ti</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Explain in writing the difference between por and para — give 2 example sentences for each use case</li>
+          <li>Write 5 sentences using para/por + a prepositional pronoun (mí, ti, él, nosotros, ellos)</li>
+          <li>Complete Unit 8 Exercises 2–3 from the book</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Learn para (purpose/destination) and por (exchange/duration) — write 3 sentences with each</li>
+          <li>Practice mí/ti: write 4 sentences using para mí or para ti</li>
+          <li>Answer: ¿Para quién es ese regalo? ¿Por cuántos días estás en casa esta semana?</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 8 book</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 3</h3><h4>Gustar</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Explain in writing how gustar works differently from English "to like" — use the "to please" analogy</li>
+          <li>Write the full gustar paradigm (me/te/le/nos/les gusta/gustan) with one example sentence each</li>
+          <li>Complete Unit 8 Exercises 4–5 from the book</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Learn me gusta/no me gusta — explain gusta (1 thing or activity) vs. gustan (multiple things)</li>
+          <li>Write 5 sentences about things you like and 3 about things you don't like</li>
+          <li>Ask teacher 4 questions: ¿Te gusta ___? — mix foods, activities, and things</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 8 book</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 4</h3><h4>Gustar Practice &amp; Unit 8 Review</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Write 10 sentences using gustar: 3 with activities (infinitive), 4 with things (nouns), 3 about other people (le/les)</li>
+          <li>Complete remaining Unit 8 exercises from the book</li>
+          <li>Oral: teacher asks ¿Te gusta ___? for 8 topics — answer and give a reason in Spanish</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Write 6 sentences: 3 things you like (me gusta/gustan) and 3 you don't (no me gusta/gustan)</li>
+          <li>Write 2 sentences about what Pau likes and 2 about what a parent likes using le gusta/gustan</li>
+          <li>Answer 5 questions from teacher about your likes and dislikes</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 8 book</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══ WEEK 16 ══ -->
+  <section class="week-panel" id="week-16">
+    <div class="week-header"><h2>Week 16</h2><span class="week-theme">Final Review, Food Vocabulary &amp; Celebration</span></div>
+    <div class="week-overview"><strong>Focus (Unit 9 review + Unit 10 preview):</strong> Comprehensive review of Units 1–8. Unit 9 self-essay assignment. Food and drink vocabulary from Unit 10 (reference list — focus on personally relevant items). Restaurant ordering phrases. Final assessment and celebration.<br><strong>Key phrases:</strong> Quisiera ___, por favor. · La cuenta, por favor. · ¿Qué te gusta comer?</div>
+    <div class="days-grid">
+
+      <div class="day-card">
+        <h3>Day 1</h3><h4>Food &amp; Drink Vocabulary</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Browse the Unit 10 food/drink list — learn 20 items that are personally relevant, writing each with its article</li>
+          <li>Practice ordering at a restaurant: write 3 different order exchanges using ¿Qué desea? / Quisiera ___, por favor</li>
+          <li>Write a menu in Spanish for an imaginary restaurant — at least 3 courses</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Learn 15 food and drink items and write each in a sentence using comer, beber, or me gusta/gustan</li>
+          <li>Practice ordering in a role-play: teacher is the waiter, Tree orders a full meal in Spanish</li>
+          <li>Write 5 sentences about food you like and dislike using gustar and the new vocabulary</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Unit 10 book, simple restaurant menu</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 2</h3><h4>Unit 9 — "About Me" Essay</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Write the Unit 9 essay in full — at least 15 sentences covering who you are, your family, weekly routine, likes/dislikes, and food preferences — use structures from all 8 units</li>
+          <li>Read aloud to teacher — teacher asks 3 spontaneous follow-up questions in Spanish</li>
+          <li>Revise 3 sentences based on teacher feedback</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Write a "Sobre mí" of at least 8 sentences: name, age, family, where you live, weekly habits, likes and dislikes</li>
+          <li>Read aloud to teacher and answer 2 follow-up questions in Spanish</li>
+          <li>Revise 2 sentences based on teacher feedback</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Writing paper</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 3</h3><h4>Final Review</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>From memory: conjugate ser, estar, tener, ir, hacer, cantar, comer, vivir, levantarse, acostarse — 10 complete tables</li>
+          <li>Translate 10 challenging sentences from English to Spanish covering a range of units</li>
+          <li>Teacher presents 5 sentences each with one subtle error — Pau identifies and corrects each</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Write 25 Spanish vocabulary words from memory across at least 5 categories</li>
+          <li>Translate 6 sentences from English to Spanish using a mix of verb types and vocabulary</li>
+          <li>Oral: teacher asks 8 questions spanning all topics — answer each in a full sentence</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Writing paper</div>
+      </div>
+
+      <div class="day-card">
+        <h3>Day 4</h3><h4>Final Presentations</h4>
+        <div class="student-block pau"><span class="student-label">Pau</span><ul>
+          <li>Present Unit 9 essay aloud — teacher asks 3 spontaneous questions in Spanish to answer without preparation</li>
+          <li>Receive Unit 10 homework verb review list — study conjugations for ser, estar, ir, tener, hacer, cantar, comer, vivir over the break</li>
+          <li>Write 3 things you learned this semester that surprised you — try to write them in Spanish</li>
+        </ul></div>
+        <div class="student-block tree"><span class="student-label">Tree</span><ul>
+          <li>Present "Sobre mí" paragraph aloud without notes</li>
+          <li>Receive a Spanish word-of-the-day challenge card list for the break</li>
+          <li>Tell teacher 2 things you want to learn next semester — try to say it in Spanish</li>
+        </ul></div>
+        <div class="materials"><strong>Materials:</strong> Printed verb review sheet, word-of-the-day cards, certificates of completion</div>
+      </div>
+
+    </div>
+  </section>
+
+</main></div>
+
+<script>
+  function show(n) {
+    document.querySelectorAll('.week-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.week-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('week-' + n).classList.add('active');
+    document.querySelectorAll('.week-btn')[n - 1].classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function checkBlockComplete(block) {
+    const boxes = block.querySelectorAll('input[type="checkbox"]');
+    const badge = block.querySelector('.complete-badge');
+    const allDone = boxes.length > 0 && [...boxes].every(cb => cb.checked);
+    badge.style.display = allDone ? 'inline' : 'none';
+  }
+
+  document.querySelectorAll('.student-block').forEach(block => {
+    const label = block.querySelector('.student-label');
+    const badge = document.createElement('span');
+    badge.className = 'complete-badge';
+    badge.textContent = 'DAY COMPLETE';
+    badge.style.display = 'none';
+    label.after(badge);
+  });
+
+  document.querySelectorAll('.student-block ul li').forEach((li, idx) => {
+    const text = li.innerHTML;
+    li.innerHTML = '';
+
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.id = 'task-' + idx;
+
+    const span = document.createElement('span');
+    span.innerHTML = text;
+
+    li.appendChild(cb);
+    li.appendChild(span);
+
+    const block = li.closest('.student-block');
+
+    if (localStorage.getItem(cb.id) === '1') {
+      cb.checked = true;
+      li.classList.add('done');
+    }
+
+    cb.addEventListener('change', () => {
+      localStorage.setItem(cb.id, cb.checked ? '1' : '0');
+      li.classList.toggle('done', cb.checked);
+      checkBlockComplete(block);
+    });
+
+    li.addEventListener('click', (e) => {
+      if (e.target !== cb) cb.click();
+    });
+  });
+
+  document.querySelectorAll('.student-block').forEach(checkBlockComplete);
+</script>
+
+</body>
+</html>
